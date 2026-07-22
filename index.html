@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APACHE-II · SI / US units</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 920px;
+            width: 100%;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0, 20, 40, 0.12);
+            padding: 2rem 2rem 2.5rem;
+            transition: all 0.2s;
+        }
+
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b1e33;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .unit-toggle {
+            display: flex;
+            background: #eef3fa;
+            border-radius: 60px;
+            padding: 4px;
+            border: 1px solid #d3dceb;
+        }
+
+        .unit-toggle button {
+            background: transparent;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #1f3f68;
+            cursor: pointer;
+            transition: 0.1s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .unit-toggle button.active {
+            background: #1f3a6b;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 20, 40, 0.15);
+        }
+
+        .unit-toggle button:first-child {
+            border-radius: 40px 0 0 40px;
+        }
+        .unit-toggle button:last-child {
+            border-radius: 0 40px 40px 0;
+        }
+
+        .subhead {
+            color: #4a5b6e;
+            font-size: 0.9rem;
+            font-weight: 400;
+            border-left: 3px solid #2a7de1;
+            padding-left: 14px;
+            margin: 0.5rem 0 1.8rem 0;
+            background: #f0f5fe;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.4;
+            padding: 8px 16px;
+            width: fit-content;
+        }
+
+        .score-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            justify-content: space-between;
+        }
+
+        .parameter-card {
+            flex: 1 1 180px;
+            min-width: 160px;
+            background: #f9faff;
+            border-radius: 24px;
+            padding: 1rem 0.75rem 0.9rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 4px 8px rgba(0, 20, 40, 0.02);
+            border: 1px solid #e9edf4;
+            transition: 0.15s;
+        }
+
+        .parameter-card:hover {
+            border-color: #cbd8e8;
+            background: #f8faff;
+        }
+
+        .param-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #2b3f58;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #dce3ed;
+            padding-bottom: 6px;
+        }
+
+        .param-label span:last-child {
+            background: #dce5f2;
+            padding: 0 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #1a314b;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 1px solid #dde3ed;
+            border-radius: 40px;
+            padding: 8px 8px 8px 14px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #1f334a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            line-height: 1.3;
+        }
+
+        .option-btn:hover {
+            background: #edf3fd;
+            border-color: #b2c6df;
+            transform: scale(1.01);
+        }
+
+        .option-btn.selected {
+            background: #1f3a6b;
+            border-color: #1f3a6b;
+            color: white;
+            box-shadow: 0 4px 8px rgba(26, 67, 133, 0.15);
+        }
+
+        .option-btn.selected .points-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .points-badge {
+            background: #eef3fa;
+            border-radius: 40px;
+            padding: 1px 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #1f3a6b;
+        }
+
+        .summary-panel {
+            margin-top: 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            background: #eef4fe;
+            border-radius: 60px;
+            padding: 0.8rem 2rem 0.8rem 2.2rem;
+            border: 1px solid #d3e0f2;
+        }
+
+        .total-score {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .total-score .big-number {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #0b2a4a;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .total-score .label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #2b4b70;
+        }
+
+        .risk-interp {
+            font-size: 0.9rem;
+            background: white;
+            padding: 0.4rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: #154a7a;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border: 1px solid #c9daf0;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #b8cce2;
+            border-radius: 60px;
+            padding: 0.5rem 1.8rem;
+            font-weight: 500;
+            color: #1f4170;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .reset-btn:hover {
+            background: #1f3a6b;
+            color: white;
+            border-color: #1f3a6b;
+        }
+
+        .footnote {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #5f738c;
+            text-align: center;
+            border-top: 1px solid #e6ecf5;
+            padding-top: 1.5rem;
+            letter-spacing: 0.01em;
+        }
+
+        .footnote a {
+            color: #2a6bb0;
+            text-decoration: none;
+        }
+
+        @media (max-width: 700px) {
+            .app-container { padding: 1.5rem 1rem; }
+            .parameter-card { flex: 1 1 140px; min-width: 130px; }
+            .summary-panel { flex-direction: column; align-items: stretch; text-align: center; padding: 1.5rem; border-radius: 32px; }
+            .total-score { justify-content: center; }
+            .reset-btn { margin-top: 0.25rem; }
+            .header-row { flex-direction: column; align-items: start; gap: 12px; }
+            .unit-toggle { width: 100%; justify-content: stretch; }
+            .unit-toggle button { flex: 1; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header-row">
+        <h1>⚕️ APACHE‑II</h1>
+        <div class="unit-toggle" id="unitToggle">
+            <button class="active" data-unit="SI">SI (default)</button>
+            <button data-unit="US">US units</button>
+        </div>
+    </div>
+    <div class="subhead">Acute Physiology, Age, Chronic Health · SI units by default · toggle to US</div>
+
+    <div id="app">
+        <div class="score-grid" id="parameterGrid"></div>
+
+        <div class="summary-panel">
+            <div class="total-score">
+                <span class="label">total</span>
+                <span class="big-number" id="totalScoreDisplay">0</span>
+            </div>
+            <div class="risk-interp" id="riskInterpretation">low risk</div>
+            <button class="reset-btn" id="resetBtn">↺ reset all</button>
+        </div>
+        <div class="footnote">
+            APACHE-II score (0–71) · higher score = higher predicted mortality · 
+            <span id="unitFootnote">SI: °C, kPa, mmol/L, µmol/L (creatinine), ×10⁹/L</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // -------- APACHE-II parameter definition (SI by default) --------
+        // Each option: { label, points, usLabel? }  (if usLabel exists, it overrides for US view)
+        // We'll store both versions.
+        const PARAMETERS = [
+            {
+                id: 'temperature',
+                label: 'Temperature',
+                options: [
+                    { label: '≥41 °C', points: 4, usLabel: '≥105.8 °F' },
+                    { label: '39 – 40.9 °C', points: 3, usLabel: '102.2 – 105.7 °F' },
+                    { label: '38.5 – 38.9 °C', points: 1, usLabel: '101.3 – 102.1 °F' },
+                    { label: '36 – 38.4 °C', points: 0, usLabel: '96.8 – 101.2 °F' },
+                    { label: '34 – 35.9 °C', points: 1, usLabel: '93.2 – 96.7 °F' },
+                    { label: '32 – 33.9 °C', points: 2, usLabel: '89.6 – 93.1 °F' },
+                    { label: '30 – 31.9 °C', points: 3, usLabel: '86 – 89.5 °F' },
+                    { label: '≤29.9 °C', points: 4, usLabel: '≤85.9 °F' }
+                ]
+            },
+            {
+                id: 'map',
+                label: 'Mean arterial pressure',
+                options: [
+                    { label: '≥160 mmHg', points: 4 },
+                    { label: '130 – 159', points: 3 },
+                    { label: '110 – 129', points: 2 },
+                    { label: '70 – 109', points: 0 },
+                    { label: '50 – 69', points: 2 },
+                    { label: '≤49', points: 4 }
+                ]
+            },
+            {
+                id: 'heartRate',
+                label: 'Heart rate (ventricular)',
+                options: [
+                    { label: '≥180', points: 4 },
+                    { label: '140 – 179', points: 3 },
+                    { label: '110 – 139', points: 2 },
+                    { label: '70 – 109', points: 0 },
+                    { label: '55 – 69', points: 2 },
+                    { label: '40 – 54', points: 3 },
+                    { label: '≤39', points: 4 }
+                ]
+            },
+            {
+                id: 'respRate',
+                label: 'Respiratory rate',
+                options: [
+                    { label: '≥50', points: 4 },
+                    { label: '35 – 49', points: 3 },
+                    { label: '25 – 34', points: 1 },
+                    { label: '12 – 24', points: 0 },
+                    { label: '10 – 11', points: 1 },
+                    { label: '6 – 9', points: 2 },
+                    { label: '≤5', points: 4 }
+                ]
+            },
+            {
+                id: 'oxygenation',
+                label: 'Oxygenation (PaO₂)',
+                options: [
+                    { label: 'PaO₂ > 70 mmHg', points: 0, usLabel: 'PaO₂ > 70 mmHg' },
+                    { label: 'PaO₂ 61 – 70', points: 1, usLabel: 'PaO₂ 61 – 70' },
+                    { label: 'PaO₂ 55 – 60', points: 3, usLabel: 'PaO₂ 55 – 60' },
+                    { label: 'PaO₂ < 55', points: 4, usLabel: 'PaO₂ < 55' }
+                ]
+            },
+            {
+                id: 'arterialPh',
+                label: 'Arterial pH',
+                options: [
+                    { label: '≥7.7', points: 4 },
+                    { label: '7.6 – 7.69', points: 3 },
+                    { label: '7.5 – 7.59', points: 1 },
+                    { label: '7.33 – 7.49', points: 0 },
+                    { label: '7.25 – 7.32', points: 2 },
+                    { label: '7.15 – 7.24', points: 3 },
+                    { label: '< 7.15', points: 4 }
+                ]
+            },
+            {
+                id: 'serumSodium',
+                label: 'Serum sodium',
+                options: [
+                    { label: '≥180 mmol/L', points: 4, usLabel: '≥180 mEq/L' },
+                    { label: '160 – 179', points: 3, usLabel: '160 – 179 mEq/L' },
+                    { label: '155 – 159', points: 2, usLabel: '155 – 159 mEq/L' },
+                    { label: '150 – 154', points: 1, usLabel: '150 – 154 mEq/L' },
+                    { label: '130 – 149', points: 0, usLabel: '130 – 149 mEq/L' },
+                    { label: '120 – 129', points: 2, usLabel: '120 – 129 mEq/L' },
+                    { label: '111 – 119', points: 3, usLabel: '111 – 119 mEq/L' },
+                    { label: '≤110', points: 4, usLabel: '≤110 mEq/L' }
+                ]
+            },
+            {
+                id: 'serumPotassium',
+                label: 'Serum potassium',
+                options: [
+                    { label: '≥7 mmol/L', points: 4, usLabel: '≥7 mEq/L' },
+                    { label: '6 – 6.9', points: 3, usLabel: '6 – 6.9 mEq/L' },
+                    { label: '5.5 – 5.9', points: 1, usLabel: '5.5 – 5.9 mEq/L' },
+                    { label: '3.5 – 5.4', points: 0, usLabel: '3.5 – 5.4 mEq/L' },
+                    { label: '3 – 3.4', points: 1, usLabel: '3 – 3.4 mEq/L' },
+                    { label: '2.5 – 2.9', points: 2, usLabel: '2.5 – 2.9 mEq/L' },
+                    { label: '< 2.5', points: 4, usLabel: '< 2.5 mEq/L' }
+                ]
+            },
+            {
+                id: 'serumCreatinine',
+                label: 'Serum creatinine (x2 for ARF)',
+                options: [
+                    { label: '≥ 309 µmol/L', points: 4, usLabel: '≥ 3.5 mg/dL' },
+                    { label: '177 – 308 µmol/L', points: 3, usLabel: '2.0 – 3.4 mg/dL' },
+                    { label: '133 – 176 µmol/L', points: 2, usLabel: '1.5 – 1.9 mg/dL' },
+                    { label: '53 – 132 µmol/L', points: 0, usLabel: '0.6 – 1.4 mg/dL' },
+                    { label: '< 53 µmol/L', points: 2, usLabel: '< 0.6 mg/dL' }
+                ]
+            },
+            {
+                id: 'hematocrit',
+                label: 'Hematocrit',
+                options: [
+                    { label: '≥ 60 %', points: 4 },
+                    { label: '50 – 59.9 %', points: 2 },
+                    { label: '46 – 49.9 %', points: 1 },
+                    { label: '30 – 45.9 %', points: 0 },
+                    { label: '20 – 29.9 %', points: 2 },
+                    { label: '< 20 %', points: 4 }
+                ]
+            },
+            {
+                id: 'wbc',
+                label: 'WBC',
+                options: [
+                    { label: '≥ 40 x10⁹/L', points: 4, usLabel: '≥ 40 x10³/µL' },
+                    { label: '20 – 39.9 x10⁹/L', points: 2, usLabel: '20 – 39.9 x10³/µL' },
+                    { label: '15 – 19.9 x10⁹/L', points: 1, usLabel: '15 – 19.9 x10³/µL' },
+                    { label: '3 – 14.9 x10⁹/L', points: 0, usLabel: '3 – 14.9 x10³/µL' },
+                    { label: '1 – 2.9 x10⁹/L', points: 2, usLabel: '1 – 2.9 x10³/µL' },
+                    { label: '< 1 x10⁹/L', points: 4, usLabel: '< 1 x10³/µL' }
+                ]
+            },
+            {
+                id: 'glasgowComa',
+                label: 'Glasgow Coma Scale',
+                options: [
+                    { label: '15 (normal)', points: 0 },
+                    { label: '13 – 14', points: 1 },
+                    { label: '10 – 12', points: 2 },
+                    { label: '6 – 9', points: 3 },
+                    { label: '3 – 5', points: 4 }
+                ]
+            },
+            {
+                id: 'age',
+                label: 'Age (years)',
+                options: [
+                    { label: '< 45', points: 0 },
+                    { label: '45 – 54', points: 2 },
+                    { label: '55 – 64', points: 3 },
+                    { label: '65 – 74', points: 5 },
+                    { label: '≥ 75', points: 6 }
+                ]
+            },
+            {
+                id: 'chronicHealth',
+                label: 'Chronic health (non‑op / emergency)',
+                options: [
+                    { label: 'No severe insufficiency', points: 0 },
+                    { label: 'Severe insufficiency (non‑op)', points: 5 },
+                    { label: 'Severe insufficiency (post‑emergency)', points: 5 },
+                    { label: 'Immunocompromised (non‑op)', points: 5 }
+                ]
+            }
+        ];
+
+        // ---------- state ----------
+        const state = {};
+        let currentUnit = 'SI';  // 'SI' or 'US'
+
+        // initialize state: first option (points 0)
+        PARAMETERS.forEach(p => {
+            state[p.id] = {
+                selectedIndex: 0,
+                points: p.options[0].points,
+                label: p.options[0].label
+            };
+        });
+
+        // DOM refs
+        const grid = document.getElementById('parameterGrid');
+        const totalDisplay = document.getElementById('totalScoreDisplay');
+        const riskInterp = document.getElementById('riskInterpretation');
+        const resetBtn = document.getElementById('resetBtn');
+        const unitFootnote = document.getElementById('unitFootnote');
+        const unitToggle = document.getElementById('unitToggle');
+
+        // ----- render UI -----
+        function render() {
+            grid.innerHTML = '';
+            PARAMETERS.forEach((param) => {
+                const card = document.createElement('div');
+                card.className = 'parameter-card';
+
+                const header = document.createElement('div');
+                header.className = 'param-label';
+                // show current points for this parameter
+                const currentPoints = state[param.id].points;
+                header.innerHTML = `<span>${param.label}</span><span>${currentPoints}</span>`;
+                card.appendChild(header);
+
+                const group = document.createElement('div');
+                group.className = 'option-group';
+
+                param.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'option-btn';
+                    if (state[param.id].selectedIndex === optIndex) {
+                        btn.classList.add('selected');
+                    }
+
+                    // choose label based on unit
+                    let displayLabel = opt.label;
+                    if (currentUnit === 'US' && opt.usLabel) {
+                        displayLabel = opt.usLabel;
+                    }
+
+                    btn.innerHTML = `<span>${displayLabel}</span><span class="points-badge">${opt.points}</span>`;
+
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        // update state
+                        state[param.id].selectedIndex = optIndex;
+                        state[param.id].points = opt.points;
+                        state[param.id].label = opt.label; // store SI label
+                        render();
+                    });
+
+                    group.appendChild(btn);
+                });
+
+                card.appendChild(group);
+                grid.appendChild(card);
+            });
+
+            // update total score
+            let total = 0;
+            PARAMETERS.forEach(p => {
+                total += state[p.id].points;
+            });
+            totalDisplay.textContent = total;
+
+            // risk interpretation
+            let riskText = '';
+            if (total <= 10) riskText = '⬇️ low risk (mortality < 10%)';
+            else if (total <= 20) riskText = '⚡ moderate risk (10–30%)';
+            else if (total <= 30) riskText = '⚠️ high risk (30–50%)';
+            else if (total <= 40) riskText = '🔴 very high (50–70%)';
+            else riskText = '🚨 extreme ( > 70% )';
+            riskInterp.textContent = riskText;
+
+            // update footnote
+            if (currentUnit === 'SI') {
+                unitFootnote.textContent = 'SI: °C, mmHg, mmol/L, µmol/L (creatinine), ×10⁹/L';
+            } else {
+                unitFootnote.textContent = 'US: °F, mmHg, mEq/L, mg/dL (creatinine), ×10³/µL';
+            }
+
+            // update toggle button active state
+            document.querySelectorAll('.unit-toggle button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.unit === currentUnit);
+            });
+        }
+
+        // ----- reset all to first option (points 0) -----
+        function resetAll() {
+            PARAMETERS.forEach(p => {
+                state[p.id].selectedIndex = 0;
+                state[p.id].points = p.options[0].points;
+                state[p.id].label = p.options[0].label;
+            });
+            render();
+        }
+
+        // ----- unit toggle -----
+        function setUnit(unit) {
+            if (unit === currentUnit) return;
+            currentUnit = unit;
+            render();
+        }
+
+        // event listeners
+        resetBtn.addEventListener('click', resetAll);
+
+        unitToggle.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn || !btn.dataset.unit) return;
+            setUnit(btn.dataset.unit);
+        });
+
+        // initial render
+        render();
+    })();
+</script>
+</body>
+</html>
